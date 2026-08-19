@@ -1,0 +1,288 @@
+{% comment %}
+  Renders product buy-buttons.
+  Accepts:
+  - product: {Object} product object.
+  - block: {Object} passing the block information.
+  - product_form_id: {String} product form id.
+  - section_id: {String} id of section to which this snippet belongs.
+  - show_pickup_availability: {Boolean} for the pickup availability. If true the pickup availability is rendered, false - not rendered (optional).
+
+  Usage:
+  {% render 'buy-buttons', block: block, product: product, product_form_id: product_form_id, section_id: section.id, show_pickup_availability: true %}
+{% endcomment %}
+<div {{ block.shopify_attributes }}>
+  {{ 'component-size-drawer.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'size-drawer.js' | asset_url }}" defer="defer"></script>
+
+  {%- if product != blank -%}
+    {%- liquid
+      assign gift_card_recipient_feature_active = false
+      if block.settings.show_gift_card_recipient and product.gift_card?
+        assign gift_card_recipient_feature_active = true
+      endif
+
+      assign show_dynamic_checkout = false
+      if block.settings.show_dynamic_checkout and gift_card_recipient_feature_active == false
+        assign show_dynamic_checkout = true
+      endif
+    -%}
+
+    <product-form
+      class="product-form"
+      data-hide-errors="{{ gift_card_recipient_feature_active }}"
+      data-section-id="{{ section.id }}"
+    >
+      <div class="product-form__error-message-wrapper" role="alert" hidden>
+        <span class="svg-wrapper">
+          {{- 'icon-error.svg' | inline_asset_content -}}
+        </span>
+        <span class="product-form__error-message"></span>
+      </div>
+
+      <div class="product-form__drawer" data-size-drawer>
+        <button
+          type="button"
+          class="product-form__drawer-toggle"
+          data-size-drawer-toggle
+          aria-controls="SizeDrawerPanel-{{ section.id }}"
+          aria-expanded="false"
+        >
+          <span>Select your size</span>
+          <span class="product-form__drawer-value" data-size-drawer-value>Choose size</span>
+        </button>
+
+        <div class="product-form__drawer-backdrop" data-size-drawer-backdrop hidden></div>
+
+        <div
+          class="product-form__drawer-panel"
+          data-size-drawer-panel
+          id="SizeDrawerPanel-{{ section.id }}"
+          aria-hidden="true"
+        >
+          <div class="product-form__drawer-header">
+            <h2 class="product-form__drawer-heading">Select your size</h2>
+            <button
+              type="button"
+              class="product-form__drawer-close"
+              data-size-drawer-close
+              aria-label="Close size drawer"
+            >&times;</button>
+          </div>
+
+          <div class="product-form__drawer-group">
+            <p class="product-form__drawer-group-label" id="SizeDrawerHeading-{{ section.id }}-collar">Collar Size</p>
+            <div class="product-form__drawer-options" role="radiogroup" aria-labelledby="SizeDrawerHeading-{{ section.id }}-collar">
+              {% assign collar_sizes = '14.5,15,15.5,16,16.5,17,17.5,18,18.5,19,20,21' | split: ',' %}
+              {%- for size in collar_sizes -%}
+                {% assign input_id = 'SizeDrawer-' | append: section.id | append: '-collar-' | append: size | replace: '.', '-' %}
+                <div class="product-form__drawer-option-field">
+                  <input
+                    type="radio"
+                    id="{{ input_id }}"
+                    name="size-collar-{{ section.id }}"
+                    value="{{ size }}"
+                    class="product-form__drawer-option-input"
+                    data-size-drawer-option-input
+                    data-option-group="collar"
+                  >
+                  <label
+                    for="{{ input_id }}"
+                    class="product-form__drawer-option-label"
+                    data-size-drawer-option-label
+                    data-option-group="collar"
+                    data-size-value="{{ size }}"
+                  >
+                    {{ size }}
+                  </label>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+
+          <div class="product-form__drawer-group">
+            <p class="product-form__drawer-group-label" id="SizeDrawerHeading-{{ section.id }}-sleeve">Sleeve Length</p>
+            <div class="product-form__drawer-options" role="radiogroup" aria-labelledby="SizeDrawerHeading-{{ section.id }}-sleeve">
+              {% assign sleeve_lengths = '33,34,35,36' | split: ',' %}
+              {%- for sleeve in sleeve_lengths -%}
+                {% assign input_id = 'SizeDrawer-' | append: section.id | append: '-sleeve-' | append: sleeve | replace: '.', '-' %}
+                <div class="product-form__drawer-option-field">
+                  <input
+                    type="radio"
+                    id="{{ input_id }}"
+                    name="size-sleeve-{{ section.id }}"
+                    value="{{ sleeve }}"
+                    class="product-form__drawer-option-input"
+                    data-size-drawer-option-input
+                    data-option-group="sleeve"
+                  >
+                  <label
+                    for="{{ input_id }}"
+                    class="product-form__drawer-option-label"
+                    data-size-drawer-option-label
+                    data-option-group="sleeve"
+                    data-size-value="{{ sleeve }}"
+                  >
+                    {{ sleeve }}
+                  </label>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+
+          <div class="product-form__drawer-group">
+            <p class="product-form__drawer-group-label" id="SizeDrawerHeading-{{ section.id }}-fit">Fit</p>
+            <div class="product-form__drawer-options" role="radiogroup" aria-labelledby="SizeDrawerHeading-{{ section.id }}-fit">
+              {% assign fits = 'Slim,Classic,Relaxed' | split: ',' %}
+              {%- for fit in fits -%}
+                {% assign input_id = 'SizeDrawer-' | append: section.id | append: '-fit-' | append: fit | replace: ' ', '-' %}
+                <div class="product-form__drawer-option-field">
+                  <input
+                    type="radio"
+                    id="{{ input_id }}"
+                    name="size-fit-{{ section.id }}"
+                    value="{{ fit }}"
+                    class="product-form__drawer-option-input"
+                    data-size-drawer-option-input
+                    data-option-group="fit"
+                  >
+                  <label
+                    for="{{ input_id }}"
+                    class="product-form__drawer-option-label"
+                    data-size-drawer-option-label
+                    data-option-group="fit"
+                    data-size-value="{{ fit }}"
+                  >
+                    {{ fit }}
+                  </label>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="button button--secondary button--full-width"
+            data-size-drawer-close
+          >
+            Done
+          </button>
+        </div>
+      </div>
+
+      {%- form 'product',
+        product,
+        id: product_form_id,
+        class: 'form',
+        novalidate: 'novalidate',
+        data-type: 'add-to-cart-form'
+      -%}
+        <input
+          type="hidden"
+          name="id"
+          value="{{ product.selected_or_first_available_variant.id }}"
+          {% if product.selected_or_first_available_variant.available == false
+            or quantity_rule_soldout
+            or product.selected_or_first_available_variant == null
+          %}
+            disabled
+          {% endif %}
+          class="product-variant-id"
+        >
+
+        <input type="hidden" name="properties[Collar Size]" value="" data-size-drawer-input="collar">
+        <input type="hidden" name="properties[Sleeve Length]" value="" data-size-drawer-input="sleeve">
+        <input type="hidden" name="properties[Fit]" value="" data-size-drawer-input="fit">
+
+        {%- if gift_card_recipient_feature_active -%}
+          {%- render 'gift-card-recipient-form', product: product, form: form, section: section -%}
+        {%- endif -%}
+
+        <div class="product-form__buttons">
+          {%- liquid
+            assign check_against_inventory = true
+            if product.selected_or_first_available_variant.inventory_management != 'shopify' or product.selected_or_first_available_variant.inventory_policy == 'continue'
+              assign check_against_inventory = false
+            endif
+            if product.selected_or_first_available_variant.quantity_rule.min > product.selected_or_first_available_variant.inventory_quantity and check_against_inventory
+              assign quantity_rule_soldout = true
+            endif
+          -%}
+          <button
+            id="ProductSubmitButton-{{ section_id }}"
+            type="submit"
+            name="add"
+            class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
+            {% if product.selected_or_first_available_variant.available == false
+              or quantity_rule_soldout
+              or product.selected_or_first_available_variant == null
+            %}
+              disabled
+            {% endif %}
+          >
+            <span>
+              {%- if product.selected_or_first_available_variant == null -%}
+                {{ 'products.product.unavailable' | t }}
+              {%- elsif product.selected_or_first_available_variant.available == false or quantity_rule_soldout -%}
+                {{ 'products.product.sold_out' | t }}
+              {%- else -%}
+                {{ 'products.product.add_to_cart' | t }}
+              {%- endif -%}
+            </span>
+            {%- render 'loading-spinner' -%}
+          </button>
+          {%- if show_dynamic_checkout -%}
+            {{ form | payment_button }}
+          {%- endif -%}
+        </div>
+      {%- endform -%}
+    </product-form>
+  {%- else -%}
+    <div class="product-form">
+      <div class="product-form__buttons form">
+        <button
+          type="submit"
+          name="add"
+          class="product-form__submit button button--full-width button--primary"
+          disabled
+        >
+          {{ 'products.product.sold_out' | t }}
+        </button>
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if show_pickup_availability -%}
+    {{ 'component-pickup-availability.css' | asset_url | stylesheet_tag }}
+
+    {%- assign pick_up_availabilities = product.selected_or_first_available_variant.store_availabilities
+      | where: 'pick_up_enabled', true
+    -%}
+
+    <pickup-availability
+      class="product__pickup-availabilities quick-add-hidden"
+      {% if product.selected_or_first_available_variant.available and pick_up_availabilities.size > 0 %}
+        available
+      {% endif %}
+      data-root-url="{{ routes.root_url }}"
+      data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+      data-has-only-default-variant="{{ product.has_only_default_variant }}"
+      data-product-page-color-scheme="gradient color-{{ section.settings.color_scheme }}"
+    >
+      <template>
+        <pickup-availability-preview class="pickup-availability-preview">
+          <span class="svg-wrapper">
+            {{- 'icon-unavailable.svg' | inline_asset_content -}}
+          </span>
+          <div class="pickup-availability-info">
+            <p class="caption-large">{{ 'products.product.pickup_availability.unavailable' | t }}</p>
+            <button class="pickup-availability-button link link--text underlined-link">
+              {{ 'products.product.pickup_availability.refresh' | t }}
+            </button>
+          </div>
+        </pickup-availability-preview>
+      </template>
+    </pickup-availability>
+
+    <script src="{{ 'pickup-availability.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+</div>
